@@ -393,6 +393,12 @@ body.ip-dk{background:#f1f3f9}body.ip-dk .w{max-width:none;margin:0;padding:0}
 .dk-sg,.dk-abb{min-height:36px;padding:0 14px;border-radius:99px;font:700 14px system-ui,sans-serif;cursor:pointer}.dk-sg{border:0;background:#c2410c;color:#fff}.dk-abb{background:#fff;border:1.5px solid #cbd5e1;color:#374151}
 .dk-ef{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-top:1px solid #eef0f4}
 .dk-lk{min-height:36px;border:0;background:none;padding:0 2px;font:600 15px system-ui,sans-serif;color:#1e3a8a;cursor:pointer}.dk-lk-or,.dk-ev-now,.dk-ev-part{color:#c2410c}.dk-ev-ok{color:#15803d}.dk-ev-later{color:#4b5563}
+.spl{border-radius:16px;background:#fff7ea;padding:14px 14px 10px;color:#111827}.spl-h b{font-size:17px;color:#9a3412}.spl-sub{margin:4px 0 8px;font-size:14px;color:#57534e}.spl-gl{margin:10px 0 6px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9a3412}
+.spl-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 8px;padding:10px 12px;border-left:4px solid #f59e0b;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}.spl-i{font-size:20px;flex:none}.spl-n{flex:1 1 180px;font-size:15px;min-width:0}.spl-k{color:#4b5563;font-weight:400}.spl-n small.ko{display:block;font-size:14px}
+.spl-v{flex:none;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700}.sl-v-t{background:#dcfce7;color:#166534}.sl-v-f{background:#ede9fe;color:#5b21b6}
+.spl-b{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #fdba74;border-radius:999px;background:#fff7ed;color:#9a3412;font:700 15px system-ui,sans-serif;text-decoration:none;cursor:pointer}.spl-b:hover{background:#ffedd5}.spl-b:focus-visible{outline:3px solid #1e3a8a;outline-offset:2px}.spl-ko{border-color:#e5e7eb;background:#f9fafb;color:#4b5563;font-weight:400;cursor:default}
+.spl-r .sup-st:empty{display:none}.spl-r .sup-st{flex-basis:100%;font-size:14px}.spl-off{font-size:14px;margin:6px 0 0}
+@media (max-width:700px){.spl-v{order:3}.spl-b{order:4;margin-left:auto}}
 .dk-sups{margin-top:18px}.dk-sups h4{margin:0 0 8px;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#4b5563}
 .dk-chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.dk-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid #ddd6fe;border-radius:10px;background:#f5f3ff;color:#4c1d95;font:700 15px system-ui,sans-serif;text-decoration:none;cursor:pointer}.dk-chip:hover{background:#ede9fe}.dk-supst{font-size:14px;color:#4b5563}
 .dk-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}.dk-main{min-height:48px;padding:0 22px;border:0;border-radius:99px;background:#c2410c;color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer}
@@ -1525,12 +1531,22 @@ const hMin=h=>{const m=/^(\d\d):(\d\d)$/.exec(String(h||""));return m?(+m[1])*60
   <details><summary>👥 Stagiaires (${tr.length})</summary><div class="pan">${trList(f)}</div></details>
   <details><summary>📍 Lieu et contact</summary><div class="pan fc s-venir">${lieu(f,1)}${ctLine(f,1)}</div></details>
   <button type="button" class="ve-sec" data-ics="${esc(f.n)}">📅 Ajouter à mon agenda</button></div></div>`}
+ // (07/12) supports de cours = EXACTEMENT la liste du dossier dans TOPAS Formation (étape « La formation » : même liste que le déroulé, supOf) :
+ // regroupés comme le déroulé (« Toute la formation », puis jour · matin / après-midi), une ligne par support (icône, nom · type, « stagiaires + formateur » /
+ // « formateur », bouton). Plus de page du site ni de vidéo « facture électronique » en tête (retirées du dossier le 27/11). Vidéo / lien = nouvel onglet.
+ function supGrp(f){const L=Array.isArray(f.sup)?f.sup:[],G=[],o=dj=>{const m=/^j(\d+)([ma])$/.exec(String(dj||"all"));return m?(+m[1])*2+(m[2]==="a"?1:0):0};
+  L.forEach((u,i)=>{const m=/^j(\d+)([ma])$/.exec(String(u.dj||"all")),k=m?u.dj:"all";let g=G.find(x=>x.k===k);if(!g){g={k,o:o(k),lbl:m?(supDj(f,k)||"Jour "+m[1]):"Toute la formation",L:[]};G.push(g)}g.L.push([u,i])});
+  return G.sort((a,b)=>a.o-b.o)}
+ function supLn(u,f,i,ix){const web=supWeb(u),ko=supKo(u),fo=u.vis!=="tous",nm=u.t||u.n||"Support",ty=u.k==="pdf"?"PDF":u.k==="img"?"Image":u.k==="fiche"?"Fiche":u.k==="video"?"Vidéo":u.k==="lien"?"Lien web":"Fichier";
+  const bt=web?(ko?`<span class="spl-b spl-ko">${esc(ko)}</span>`:`<a class="spl-b" href="${esc(safeUrl(u.u))}" target="_blank" rel="noopener" data-web aria-label="${u.k==="video"?"Regarder":"Ouvrir"} ${esc(nm)}">${u.k==="video"?"▶ Regarder":"↗ Ouvrir"}</a>`)
+   :`<button type="button" class="spl-b" data-sup="${ix}:${i}" ${ko?"disabled":""} aria-label="Ouvrir ${esc(nm)}">📂 Ouvrir</button>`;
+  return `<div class="spl-r${fo?" spl-f":""}"><span class="spl-i" aria-hidden="true">${fo?"🧑‍🏫":SUPI[u.k]||"💾"}</span><span class="spl-n"><b>${esc(nm)}</b> <span class="spl-k">· ${ty}</span>${!web&&ko?`<small class="ko">${esc(ko)}</small>`:""}</span><span class="spl-v sl-v-${fo?"f":"t"}">${fo?"formateur":"stagiaires + formateur"}</span>${bt}<small class="mu sup-st" id="supst${ix}-${i}" role="status"></small></div>`}
+ function supList(f,ix){const G=supGrp(f),N=G.reduce((t,g)=>t+g.L.length,0);if(!N)return `<p class="ve-empty">Aucun support de cours pour cette formation.</p>`;
+  return `<section class="spl" aria-label="Supports de cours"><div class="spl-h"><b>📚 Supports de cours (${N})</b></div><p class="spl-sub">Même liste que le déroulé pédagogique de la formation</p>${G.map(g=>`<div class="spl-g"><div class="spl-gl">${esc(g.lbl)}</div>${g.L.map(([u,i])=>supLn(u,f,i,ix)).join("")}</div>`).join("")}${G.some(g=>g.L.some(([u])=>supWeb(u)))&&navigator.onLine===false?`<p class="mu spl-off">Les vidéos demandent une connexion.</p>`:""}</section>`}
  // 📚 Supports : page du site TOPAS du dossier et vidéo (s'ouvrent dans le navigateur), puis les fichiers joints au programme
- function fsupView(){const f=D.f[V.ix];if(!f)return listView();const ix=V.ix,sup=Array.isArray(f.sup)?f.sup:[],off=navigator.onLine===false,web=[];
-  /* lien propre au dossier (s.suppUrl) d’abord, puis la page du site TOPAS du programme (spgOf) */const sp=String(f.sp||"").trim(),pu=String(f.spu||"").trim();if(safeUrl(sp))web.push(["📚","Support de cours du dossier",safeUrl(sp)]);if(safeUrl(pu)&&pu!==sp)web.push(["📚","Supports de cours — page TOPAS",pu]);if(safeUrl(f.spv))web.push(["🎬","Vidéo : la facture électronique",safeUrl(f.spv)]);
-  const W=web.map(([i,t,u])=>`<a class="ve-w" href="${esc(u)}" target="_blank" rel="noopener" data-web><i aria-hidden="true">${i}</i><span><b>${esc(t)}</b><small>${off?"connexion nécessaire":"s’ouvre dans le navigateur"}</small></span></a>`).join("");
+ function fsupView(){const f=D.f[V.ix];if(!f)return listView();const ix=V.ix;
   return `<div class="ve ve-l"><header class="ve-hd"><button type="button" class="ve-back" data-vbk="${ix}">‹ Retour</button><div class="ve-per">${esc(f.c||"")}</div><h1 class="ve-lt">📚 Supports</h1><div class="ve-sub">${esc(f.t||"")}</div></header>
-  <div class="ve-in">${W||sup.length?W+(sup.length?`<h2 class="ve-ou">Fichiers du programme</h2><div class="ip-supl">${sup.map((u,i)=>supRow(u,f,i,ix)).join("")}</div>`:""):`<p class="ve-empty">Aucun support pour cette formation.</p>`}</div></div>`}
+  <div class="ve-in">${supList(f,ix)}</div></div>`}
  // un stagiaire : signer (ou noter absent) — même écran de signature ; feuille déjà complète → nouvelle version (emResume)
  function vSg1(ix,day,part,ab,i){const f=D.f[ix],nm=String(((f.tr||[])[i]||[])[0]||"").trim(),prev=latest(f.n,"em",day,part);if(f.clo)return flash("Dossier clôturé par TOPAS : lecture seule.");
   if(prev&&Array.isArray(prev.ef)&&!(prev.e||[]).some(z=>z&&z.lt))emResume(ix,day,part,nm);else{startSign(ix,"em",day,part);const k=SG.steps.findIndex(s=>!s.tr&&s.nm===nm);if(k>=0){SG.i=k;view()}}
@@ -1550,7 +1566,9 @@ const hMin=h=>{const m=/^(\d\d):(\d\d)$/.exec(String(h||""));return m?(+m[1])*60
   document.querySelectorAll("[data-web]").forEach(a=>a.onclick=e=>{if(navigator.onLine===false){e.preventDefault();flash("Connexion nécessaire pour ouvrir cette page.")}})}
  // 📷 photos de la formation (31/10) : mêmes photos que sur les bons (réduites, gardées hors connexion, envoyées par espace_photo), rattachées au dossier
  const FPH={};const fphRec=n=>recs(n).filter(r=>r.kd==="fph");
- function fphZone(f,ix){if(!phOn())return"";const S0=FPH[ix]||(FPH[ix]={ph:[],busy:0}),sent=fphRec(f.n).reduce((a,r)=>a+(+r.n||0),0),pdn=fphRec(f.n).filter(r=>pend(r.id)).length;
+ // (07/12, demande de l’ADV) « 📷 Photos de la formation » retiré de l’espace formateur (téléphone et ordinateur) ; photos déjà envoyées gardées au bureau, photos des bons inchangées
+ const FPH_OFF=true;
+ function fphZone(f,ix){if(FPH_OFF||!phOn())return"";const S0=FPH[ix]||(FPH[ix]={ph:[],busy:0}),sent=fphRec(f.n).reduce((a,r)=>a+(+r.n||0),0),pdn=fphRec(f.n).filter(r=>pend(r.id)).length;
   return `<div class="ip-opt ip-ph on" id="fph${ix}"><div class="ip-pht"><b>📷 Photos de la formation</b><span>${S0.ph.length} / ${PHMAX}</span></div><div class="ip-phl" id="fphl${ix}"></div><p class="ip-phw">Salle, matériel, tableau… pas les personnes.${sent?" · "+sent+" photo"+(sent>1?"s":"")+" déjà envoyée"+(sent>1?"s":"")+(pdn?" (envoi en attente)":""):""}</p><input type="file" accept="image/*" capture="environment" id="fphin${ix}" hidden><input type="file" accept="image/*" multiple id="fphig${ix}" hidden><div class="pberr" id="fphe${ix}" role="alert"></div>${S0.ph.length?`<div class="btns"><button type="button" class="btn gn" data-fphs="${ix}">📤 Envoyer ${S0.ph.length} photo${S0.ph.length>1?"s":""} à TOPAS informatique</button></div>`:""}</div>`}
  function fphDraw(ix){const S0=FPH[ix],l=document.getElementById("fphl"+ix);if(!S0||!l)return;const box=document.getElementById("fph"+ix);if(box){const c=box.querySelector(".ip-pht span");if(c)c.textContent=S0.ph.length+" / "+PHMAX}
   l.innerHTML=S0.ph.map((x,i)=>`<div class="ip-phi">${x.raw?`<span class="ip-phr" role="img" aria-label="Photo ${i+1} (${esc(x.raw)})">📷<b>${esc(x.raw)}</b></span>`:`<img alt="Photo ${i+1}" data-fim="${esc(x.id)}"${PHU[x.id]?` src="${PHU[x.id]}"`:""}>`}<button type="button" class="ip-phx" data-fphx="${i}" aria-label="Retirer la photo ${i+1}">✕</button></div>`).join("")+`<div class="ip-phi ip-phb" role="status"><i aria-hidden="true">⏳</i>Préparation…</div>`.repeat(S0.busy||0)+(S0.ph.length+(S0.busy||0)<PHMAX?`<button type="button" class="ip-pha" data-fpha><i aria-hidden="true">＋</i>Ajouter une photo</button><button type="button" class="ip-phg" data-fphg>ou choisir dans la galerie</button>`:"");
@@ -1673,7 +1691,7 @@ const hMin=h=>{const m=/^(\d\d):(\d\d)$/.exec(String(h||""));return m?(+m[1])*60
   const ab=document.getElementById("abs");if(ab)ab.onclick=()=>absAsk(st);
   const cl=document.getElementById("emclr");if(cl)cl.onclick=()=>{const c=host.querySelector(".sgw-cl");if(c&&!c.hidden)c.click();else W.setMode("draw");setTimeout(upd,0)}}
  // demi-journée proposée par « Faire émarger » : la plus ancienne en retard, sinon celle du moment (matin / après-midi)
- function emDue(f){const sl=SLOTS(f),late=sl.filter(o=>o.day<T&&!emState(f,o));if(late.length)return late[0];const tod=sl.filter(o=>o.day===T&&!emState(f,o));return tod.find(x=>x.part===(new Date().getHours()<13?"m":"a"))||tod[0]||null}
+ function emDue(f){const spl=SLOTS(f),late=spl.filter(o=>o.day<T&&!emState(f,o));if(late.length)return late[0];const tod=spl.filter(o=>o.day===T&&!emState(f,o));return tod.find(x=>x.part===(new Date().getHours()<13?"m":"a"))||tod[0]||null}
  // écran final : grand ✓ vert (envoyé) ou orange (enregistré, partira au retour du réseau), résumé par personne
  const emDone=()=>{const d=SG.done,p=d.pending,L=d.list||[];return `${emHead()}<div class="em2 em2d${p?" pend":""}" role="status"><div class="em2ok" aria-hidden="true">${p?"⏳":"✓"}</div><h2>${p?"Émargement enregistré":"Émargement envoyé"}</h2><p>${p?"Il partira dès que le réseau revient.":"Le bureau l’a reçu."}</p>
   <div class="em2sum">${L.map(e=>`<div class="em2sr"><span>${esc(e.nm)}${e.tr?' <small>(vous)</small>':""}</span>${e.lt?'<b class="em2s-lt">à faire</b>':e.abs?'<b class="em2s-ab">absent'+(e.ab?" · "+esc(e.ab):"")+'</b>':'<b class="em2s-ok">✓ signé</b>'}</div>`).join("")}</div>
@@ -1744,7 +1762,7 @@ const hMin=h=>{const m=/^(\d\d):(\d\d)$/.exec(String(h||""));return m?(+m[1])*60
    const ao=document.querySelector("[data-taox]");if(ao)ao.onclick=()=>{s.aox=1;s.a="";a.value="";adv();a.focus()};
    c.oninput=()=>{s.c=c.value;if(s.ka){s.ka=0;s.a=a.value}adv();draw()};c.onfocus=draw;a.oninput=()=>{s.a=a.value}}
   const d=g("tpd"),h=g("tph"),du=g("tpdu"),o=g("tpo");if(d)d.onchange=d.oninput=()=>{s.d=d.value};if(h)h.onchange=h.oninput=()=>{s.h=h.value};if(du)du.onchange=()=>{s.du=+du.value};if(o)o.oninput=()=>{s.o=o.value};
-  document.querySelectorAll(".ip-ws").forEach(sl=>{const id=sl.dataset.for,inp=g(id),sel=w=>document.querySelector(`.ip-ws[data-w="${w}"][data-for="${id}"]`);sl.onchange=()=>{if(sel("h").value&&!sel("m").value)sel("m").value="00";inp.value=sel("h").value&&sel("m").value?sel("h").value+":"+sel("m").value:"";s.h=inp.value}});
+  document.querySelectorAll(".ip-ws").forEach(spl=>{const id=spl.dataset.for,inp=g(id),sel=w=>document.querySelector(`.ip-ws[data-w="${w}"][data-for="${id}"]`);spl.onchange=()=>{if(sel("h").value&&!sel("m").value)sel("m").value="00";inp.value=sel("h").value&&sel("m").value?sel("h").value+":"+sel("m").value:"";s.h=inp.value}});
   f.onsubmit=e=>{e.preventDefault();tpSave()};
   const x=document.querySelector("[data-tpx]");if(x)x.onclick=()=>{if(!s.ed&&(String(s.c).trim()||String(s.o).trim())&&!x._a){x._a=1;const t0=x.textContent;x.textContent="Quitter sans créer ?";setTimeout(()=>{x._a=0;x.textContent=t0},4000);return}TS=null;nav({v:"list"})};
   const an=g("tpann");if(an)an.onclick=()=>{if(!an._a){an._a=1;an.textContent="Confirmer la demande d’annulation ?";an.classList.add("on");setTimeout(()=>{if(an.isConnected){an._a=0;an.textContent="Annuler l’intervention";an.classList.remove("on")}},5000);return}tpSend(1)}}
@@ -1786,7 +1804,7 @@ const tpFab=()=>"";
   const H=G.filter(([k])=>(U[k]||[]).length).map(([k,t])=>`<section class="dk-g dk-g-${k}" id="s-u${k}"><details open><summary class="dk-gh">${t}${k==="reg"?` <span class="dk-gn">(${U[k].length})</span>`:""}</summary>${U[k].map(o=>o.h).join("")}</details></section>`).join("");
   return H||`<p class="dk-empty">Rien de prévu pour le moment.</p>`}
  // demi-journée sur ordinateur : vert fait, orange en cours, gris à venir, rouge en retard
- function dkHalf(f,d,p){const sl={day:d,part:p};if(!SLOTS(f).some(o=>o.day===d&&o.part===p))return null;const st=emSl(f,sl),N=(f.tr||[]).length,lb=PARTL[p];
+ function dkHalf(f,d,p){const spl={day:d,part:p};if(!SLOTS(f).some(o=>o.day===d&&o.part===p))return null;const st=emSl(f,spl),N=(f.tr||[]).length,lb=PARTL[p];
   if(st.k==="ok")return{k:"ok",t:lb+" ✓ "+st.n+"/"+st.N};if(d<T)return{k:"late",t:lb+" à finir ›"};if(d>T)return{k:"later",t:lb+" à venir"};
   const first=vEmHalves(f,d).find(x=>x.k==="now"),me=first&&first.lb===lb;return st.k==="part"||me?{k:"now",t:lb+" "+(st.k==="part"?st.n:0)+"/"+N+" ›"}:{k:"later",t:lb+" plus tard"}}
  function dkSel(f,ix){const S=SLOTS(f),cur=DKH[ix];if(cur&&S.some(o=>o.day===cur.day&&o.part===cur.part))return cur;
@@ -1803,12 +1821,7 @@ const tpFab=()=>"";
   const bil=(f.cl||[]).find(z=>z[0]==="bilan"),br=BIL(f),bilOk=!!(bil&&bil[1])||!!br,last=DS(f).slice(-1)[0]||"",bilOpen=!ro&&(bilOk||emgAll(f)||(last&&last<=T));
   const bl=bilOk?`<span class="dk-ok">✓ envoyé${br?" le "+esc(dm(br.dl)):f.bilr?" le "+esc(dm(f.bilr)):""}</span>`:bilOpen?`<button type="button" class="dk-lk dk-lk-or" data-bil="${ix}">à remplir ›</button>`:`<span class="dk-mu">en fin de formation</span>`;
   return `<div class="dk-box"><h3>📝 Évaluation des acquis</h3>${cell(E[0],"av","Avant la formation")}${cell(E[1],"ap","Après la formation")}<div class="dk-er"><span>Bilan du formateur</span>${bl}</div></div>`}
- function dkSup(f,ix){const sup=Array.isArray(f.sup)?f.sup:[],sp=String(f.sp||"").trim(),pu=String(f.spu||"").trim(),C=[`<button type="button" class="dk-chip" data-vb="${ix}:der">📄 Déroulé de la formation</button>`];
-  if(safeUrl(sp))C.push(`<a class="dk-chip" href="${esc(safeUrl(sp))}" target="_blank" rel="noopener" data-web>🔗 Support du dossier</a>`);
-  if(safeUrl(pu)&&pu!==sp)C.push(`<a class="dk-chip" href="${esc(pu)}" target="_blank" rel="noopener" data-web>🌐 Page TOPAS – ${esc(f.t||"supports")}</a>`);
-  if(safeUrl(f.spv))C.push(`<a class="dk-chip" href="${esc(safeUrl(f.spv))}" target="_blank" rel="noopener" data-web>▶ Vidéo – la facture électronique</a>`);
-  sup.forEach((u,i)=>C.push(`<button type="button" class="dk-chip" data-sup="${ix}:${i}">📎 ${esc(u.t||u.n||"Fichier")}</button><span class="dk-supst" id="supst${ix}-${i}" role="status"></span>`));
-  return `<section class="dk-sups"><h4>📚 Supports de cours</h4><div class="dk-chips">${C.join("")}</div>${sup.length+(C.length-1)?"":`<p class="dk-mu">Aucun support pour cette formation.</p>`}</section>`}
+ function dkSup(f,ix){return `<section class="dk-sups"><div class="dk-chips" style="margin-bottom:10px"><button type="button" class="dk-chip" data-vb="${ix}:der">📄 Déroulé de la formation</button></div>${supList(f,ix)}</section>`}
  function dkForm(ix){const f=D.f[ix];if(!f)return "";const tr=f.tr||[],L=DS(f),o=dkSel(f,ix),sel=o||{},ro=!!f.clo;
   const per=L.length>1?"du "+vD(L[0],{day:"numeric"})+(L[0].slice(0,7)!==L[L.length-1].slice(0,7)?" "+vD(L[0],{month:"long"}):"")+" au "+vD(L[L.length-1],{day:"numeric",month:"long"}):L.length?vD(L[0],{weekday:"long",day:"numeric",month:"long"}):"dates à définir";
   const days=L.map((d,j)=>`<div class="dk-day${d===T?" dk-auj":""}"><div class="dk-dh"><b>${esc(vWd(d))}. ${esc(vNo(d))}${d===T?" · auj.":""}</b><small>jour ${j+1}</small></div>${["m","a"].map(p=>{const x=dkHalf(f,d,p);return x?`<button type="button" class="dk-hp dk-hp-${x.k}${sel.day===d&&sel.part===p?" on":""}" data-dkh="${ix}:${d}:${p}" aria-pressed="${sel.day===d&&sel.part===p}">${esc(x.t)}</button>`:""}).join("")}</div>`).join("");
@@ -1821,7 +1834,7 @@ const tpFab=()=>"";
   ${ro?`<div class="qb qk" role="status"><b>🔒 Dossier clôturé par TOPAS informatique le ${esc(f.clo)}</b><span>Les pièces de cette formation ne sont plus modifiables ; un envoi reçu après la clôture est rangé en version, sans changer le dossier.</span></div>`:""}
   ${f.dc?`<div class="ve-dc" role="status"><b>📅 Dates à confirmer</b><span>${DCTXT}</span></div>`+dkSup(f,ix):`${vLateBan(f,ix)}${L.length?`<h4 class="dk-lbl">Les jours</h4><div class="dk-days">${days}</div>`:""}
   <div class="dk-2">${dkEm(f,ix,o)}${dkEv(f,ix)}</div>${dkSup(f,ix)}
-  <div class="dk-acts">${main}${ro?"":`<button type="button" class="dk-sec" data-vb="${ix}:rem">✎ Remarque</button>${phOn()?`<button type="button" class="dk-sec" data-dkph="${ix}">📷 Photos</button>`:""}<button type="button" class="dk-sec dk-sec-pb" data-vb="${ix}:pb">⚠ Signaler</button>`}</div>`}
+  <div class="dk-acts">${main}${ro?"":`<button type="button" class="dk-sec" data-vb="${ix}:rem">✎ Remarque</button>${phOn()&&!FPH_OFF?`<button type="button" class="dk-sec" data-dkph="${ix}">📷 Photos</button>`:""}<button type="button" class="dk-sec dk-sec-pb" data-vb="${ix}:pb">⚠ Signaler</button>`}</div>`}
   <div class="ve-more">${pbZone(f,ix)}${f.dc?"":fphZone(f,ix)}</div></div>`}
  function dkView(){if(V.v==="list"){const r=dkFirst();if(r){V=r;try{history.replaceState({v:V},"")}catch(e){}}}
   const right=V.v==="list"?`<p class="dk-empty">Choisissez une formation ou un bon dans la liste.</p>`:V.v==="f"?dkForm(V.ix):vHtml();
